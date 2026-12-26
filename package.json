@@ -1,17 +1,19 @@
 {
   "name": "a-s-s-ing",
   "version": "1.0.0",
-  "description": "A.S.S. — 3D пародия на Airport Security Sucks на Three.js: контрабандисты vs охрана в аэропорту",
+  "description": "A.S.S. \u2014 3D \u043f\u0430\u0440\u043e\u0434\u0438\u044f \u043d\u0430 Airport Security Sucks \u043d\u0430 Three.js: \u043a\u043e\u043d\u0442\u0440\u0430\u0431\u0430\u043d\u0434\u0438\u0441\u0442\u044b vs \u043e\u0445\u0440\u0430\u043d\u0430 \u0432 \u0430\u044d\u0440\u043e\u043f\u043e\u0440\u0442\u0443",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 5173"
+    "preview": "vite preview --host 0.0.0.0 --port 5173",
+    "build:single": "vite build && cp dist/index.html game.html"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "vite": "^6.4.6"
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
   }
 }

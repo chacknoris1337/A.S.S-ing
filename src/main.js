@@ -2245,13 +2245,15 @@ document.querySelectorAll('.role-card').forEach(card => {
 });
 $('start-btn').addEventListener('click', () => startGame(selectedRole));
 $('restart-btn').addEventListener('click', () => {
-  sessionStorage.setItem('ass_role', game.role);
-  sessionStorage.setItem('ass_name', game.playerName);
-  sessionStorage.setItem('ass_auto', '1');
+  try {
+    sessionStorage.setItem('ass_role', game.role);
+    sessionStorage.setItem('ass_name', game.playerName);
+    sessionStorage.setItem('ass_auto', '1');
+  } catch (e) { /* file:// — тогда просто перезагрузка */ }
   location.reload();
 });
 $('change-role-btn').addEventListener('click', () => {
-  sessionStorage.removeItem('ass_auto');
+  try { sessionStorage.removeItem('ass_auto'); } catch (e) { /* noop */ }
   location.reload();
 });
 $('mute-btn').addEventListener('click', () => { muted = !muted; $('mute-btn').textContent = muted ? '🔇' : '🔊'; });
@@ -2461,12 +2463,14 @@ for (const pk of pickups) ALL_WANDER.push(V3(pk.x, 0, pk.z));
 
 animate();
 
-// автозапуск после рестарта
-if (sessionStorage.getItem('ass_auto') === '1') {
+// автозапуск после рестарта (под file:// sessionStorage может быть недоступен)
+let autoRestart = null;
+try { autoRestart = sessionStorage.getItem('ass_auto'); } catch (e) { /* noop */ }
+if (autoRestart === '1') {
   const role = sessionStorage.getItem('ass_role') || 'smuggler';
   const nm = sessionStorage.getItem('ass_name');
   if (nm) $('player-name').value = nm;
-  sessionStorage.removeItem('ass_auto');
+  try { sessionStorage.removeItem('ass_auto'); } catch (e) { /* noop */ }
   selectedRole = role;
   document.querySelectorAll('.role-card').forEach(c => c.classList.toggle('selected', c.dataset.role === role));
   setTimeout(() => startGame(role), 50);

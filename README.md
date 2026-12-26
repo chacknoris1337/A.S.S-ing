@@ -59,10 +59,15 @@
 
 ## Запуск
 
+### Одним файлом (без сервера и интернета) 📄
+Просто откройте **`game.html`** в браузере (двойной клик) — в нём уже вшиты Three.js, стили и весь игровой код (~630 КБ). Ничего устанавливать не нужно.
+
+### Через dev-сервер
 ```bash
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # production-сборка в dist/
+npm run build:single   # пересобрать game.html в один файл
 ```
 
 Стек: Three.js + Vite, весь игровой код — `src/main.js`, стили — `src/style.css`.
