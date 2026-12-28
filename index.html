@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>A.S.S. — Airport Security Sucks (3D пародия)</title>
+</head>
+<body>
+<div id="game-root"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="scorebar">
+    <div class="score-box smuggler-score">
+      <span class="score-ico">🧳</span>
+      <div>
+        <div class="score-title">Контрабандисты</div>
+        <div class="score-val"><span id="scoreStars">0</span> / <span id="starTarget">15</span> ★</div>
+      </div>
+    </div>
+    <div id="timerbox">
+      <div id="timer">5:00</div>
+      <div id="score-sub">кто первый выполнит цель — победит</div>
+    </div>
+    <div class="score-box guard-score">
+      <div>
+        <div class="score-title">Охрана</div>
+        <div class="score-val"><span id="scoreArrests">0</span> / <span id="arrestTarget">7</span> 🚔</div>
+      </div>
+      <span class="score-ico">🛡️</span>
+    </div>
+  </div>
+
+  <div id="left-panel">
+    <div id="role-badge">🧳 Контрабандист</div>
+    <div id="objective-text"></div>
+    <div id="personal-stats"></div>
+  </div>
+
+  <div id="log"></div>
+
+  <div id="banner" class="hidden">
+    <div id="banner-title"></div>
+    <div id="banner-sub"></div>
+  </div>
+
+  <div id="scan-wrap" class="hidden">
+    <div id="scan-label">📡 СКАНИРОВАНИЕ…</div>
+    <div id="scan-bar-bg"><div id="scan-bar"></div></div>
+  </div>
+
+  <div id="prompt" class="hidden"></div>
+
+  <div id="inventory-card" class="hidden card"></div>
+  <div id="weapon-card" class="hidden card"></div>
+
+  <div id="minimap-wrap">
+    <div id="minimap-title">🗺️ Терминал</div>
+    <canvas id="minimap" width="180" height="120"></canvas>
+  </div>
+
+  <div id="top-right-btns">
+    <button id="mute-btn" class="icon-btn" title="Звук (M)">🔊</button>
+    <button id="help-btn" class="icon-btn" title="Помощь (H)">❓</button>
+  </div>
+
+  <div id="help-panel" class="hidden">
+    <h3>Как играть</h3>
+    <div id="help-content"></div>
+    <button id="help-close">Понятно 👍</button>
+  </div>
+
+  <div id="crosshair" class="hidden">＋</div>
+
+  <!-- mobile -->
+  <div id="touch-controls" class="hidden">
+    <div id="joystick"><div id="joystick-stick"></div></div>
+    <div id="touch-buttons">
+      <button id="btn-interact" class="touch-btn big">E</button>
+      <button id="btn-action" class="touch-btn big">⚡</button>
+      <button id="btn-sprint" class="touch-btn">🏃</button>
+      <button id="btn-drop" class="touch-btn">🎒</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause-overlay" class="hidden">
+  <div class="pause-title">⏸️ Пауза</div>
+  <div class="pause-sub">Кликни, чтобы продолжить осмотр (мышь будет управлять камерой)</div>
+</div>
+
+<!-- ============ MENU ============ -->
+<div id="menu">
+  <div class="menu-inner">
+    <div class="menu-logo">🛫</div>
+    <h1 class="game-title">A.S.S.</h1>
+    <div class="game-subtitle">AIRPORT SECURITY SUCKS</div>
+    <div class="game-tagline">Фанатская 3D-пародия на Three.js · контрабандисты против охраны</div>
+    <div class="build-badge">🆕 v2.1 · большая карта 94×64 · камера из-за плеча · новый офис охраны</div>
+
+    <div class="name-row">
+      <label for="player-name">Ваше имя:</label>
+      <input id="player-name" type="text" value="Вы" maxlength="18" />
+    </div>
+    <div class="choose-label">За кого играем? Остальными будут боты:</div>
+
+    <div class="role-cards">
+      <div class="role-card smuggler-card selected" data-role="smuggler">
+        <div class="role-emoji">🧳</div>
+        <div class="role-name">Контрабандист</div>
+        <div class="role-desc">
+          Выглядите как обычный пассажир и сливаетесь с толпой NPC.
+          Набирайте товары в <b>автоматах</b> и забытом багаже — каждый запрещённый
+          предмет даёт <b>★ звёзды</b>. Проходите <b>сканер</b> незамеченным
+          и сдавайте груз у самолёта. Цель команды: <b>15 ★</b>.
+        </div>
+        <div class="role-cta">Выбрать контрабандиста</div>
+      </div>
+      <div class="role-card guard-card" data-role="guard">
+        <div class="role-emoji">🛡️</div>
+        <div class="role-name">Охрана</div>
+        <div class="role-desc">
+          Спавн в офисе охраны со специальным <b>оружейным автоматом</b> —
+          оружие случайное при каждой покупке. Патрулируйте сканеры,
+          следите за тревогами и ловите контрабандистов <b>с грузом</b>.
+          Цель команды: <b>7 задержаний</b>.
+        </div>
+        <div class="role-cta">Выбрать охрану</div>
+      </div>
+    </div>
+
+    <button id="start-btn">▶ &nbsp;НАЧАТЬ ИГРУ</button>
+
+    <div class="controls-box">
+      <div class="controls-title">⌨️ Управление</div>
+      <div class="controls-grid">
+        <span><b>W A S D</b> — движение</span>
+        <span><b>Мышь</b> — камера (клик по экрану)</span>
+        <span><b>E</b> — автомат / багаж / сдать товар</span>
+        <span><b>Shift</b> — бег (подозрительно!)</span>
+        <span><b>C</b> — красться, тихий шаг (−риск сканера)</span>
+        <span><b>ЛКМ / F</b> — оружие охраны · <b>Q</b> — сбросить сумку</span>
+      </div>
+      <div class="controls-note">На телефоне появятся виртуальный джойстик и кнопки. Невинных пассажиров бить не стоит — они возмущаются, а начальство замечает…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ END ============ -->
+<div id="end-overlay" class="hidden">
+  <div class="end-inner">
+    <div id="end-emoji">🏆</div>
+    <h2 id="end-title">Победа!</h2>
+    <div id="end-sub"></div>
+    <div id="end-stats"></div>
+    <div class="end-buttons">
+      <button id="restart-btn">🔄 Играть снова</button>
+      <button id="change-role-btn">🧑‍🤝‍🧑 Сменить роль</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
